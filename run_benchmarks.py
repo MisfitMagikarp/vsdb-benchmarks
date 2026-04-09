@@ -347,9 +347,16 @@ def main():
         health = api_get(config, "/../health")
         print(f"  VSDB status: {health.get('status', 'unknown')}")
     except Exception:
-        print("  ERROR: Cannot reach VSDB. Is it running?")
-        print(f"  Tried: {config.url}/health")
-        return 1
+        # Health may require auth — try with auth
+        try:
+            health = api_get(config, "/stats")
+            print(f"  VSDB status: healthy ({health.get('tst_vectors', 0)} vectors)")
+        except Exception:
+            print("  ERROR: Cannot reach VSDB. Is it running?")
+            print(f"  Tried: {config.url}/health")
+            if not config.token:
+                print("  Hint: server may require auth — use --token YOUR_TOKEN")
+            return 1
 
     results: List[BenchmarkResult] = []
 
